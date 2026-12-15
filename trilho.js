@@ -18,7 +18,7 @@ function vai(id){unpeek();$('q').value='';$('q').blur();open(S.findIndex(s=>s.id
  const num=x=>{const bs=[...r.querySelectorAll('[data-l]')];return +(bs.find(b=>x<b.getBoundingClientRect().right)||bs.at(-1)).dataset.l};
  r.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.target.closest('.bk')||!S)return;e.preventDefault();closeGuide();preso=true;ax=e.clientX;ay=e.clientY;antes=$('peek').hidden?0:les;r.setPointerCapture(e.pointerId);peek(num(e.clientX))});
  r.addEventListener('pointermove',e=>{if(!preso||!e.isPrimary)return;clearTimeout(espera);const bs=[...p.querySelectorAll('button')];
-   if(e.clientY>r.getBoundingClientRect().top-4){fila=-1;const x=e.clientX,y=e.clientY,sobe=ay-y;if(num(x)===les)ay=Math.max(ay,y);else if(sobe>2&&sobe>Math.abs(x-ax)*.14)espera=setTimeout(()=>{if(preso)escolhe(x,y)},160);else escolhe(x,y)}
+   if(e.clientY>r.getBoundingClientRect().top-4){fila=-1;const x=e.clientX,y=e.clientY,sobe=ay-y;if(num(x)===les)ay=Math.max(ay,y);else if(sobe>2&&sobe>Math.abs(x-ax)*.14)espera=setTimeout(()=>{if(preso)escolhe(x,y)},350);else escolhe(x,y)}
    else{const y=e.clientY,k=bs.findIndex(b=>{const c=b.getBoundingClientRect();return y>=c.top-3&&y<=c.bottom+3});if(k>=0&&k!==fila){fila=k;load(S.find(s=>s.id===bs[k].dataset.go)).catch(()=>{})}else if(k<0&&y<bs[0].getBoundingClientRect().top-30)fila=-1}
    bs.forEach((b,k)=>b.classList.toggle('sel',k===fila))});
  r.addEventListener('pointerup',e=>{if(!preso||!e.isPrimary)return;preso=false;clearTimeout(espera);const q=doLes(rb,les);if(fila>=0)return vai(q[fila].id);if(antes===les)vai((q.find(s=>bits(s.id)<4&&s!==sit)||q[0]).id)});

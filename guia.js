@@ -70,7 +70,7 @@ let words=null,card=null,fixing=null;
 // "lesson one sit four" vira "lesson 1 sit 4"
 const numera=t=>t.toLowerCase().trim().replace(/\b(lesson|english|book|situation|sit)\s+(\w+)\b/g,(m,a,n)=>n in NUM?a+' '+NUM[n]:m);
 // pediu uma lesson que não existe
-const semLesson=t=>{const m=numera(t).match(/^(?:english\s*(\d+)\W*)?(?:lesson\s*(\d+)\W*)?(?:(?:situation|sit|s)?\s*(\d+))?$/);if(!m||!m[1]&&!m[2]||find(t).length)return '';
+const semLesson=t=>{const m=numera(t).match(/^(?:english\s*(\d+)\W*)?(?:lesson\s*(\d+)\W*)?(?:(?:situation|sit|s)?\s*(\d+))?$/);if(!m||!m[1]&&!m[2]||!(m[1]&&!/^[12]$/.test(m[1]))&&find(t).length)return '';
   return m[1]&&!/^[12]$/.test(m[1])?'there is english 1 and english 2.':m[2]&&(+m[2]<1||+m[2]>10)?'there is no lesson '+m[2]+'. each book has 10 lessons.':'there is no situation '+m[3]+' in this lesson.'};
 function find(q){const s=numera(q);if(!s)return [];
   let m=s.match(/^(?:(?:english|book|e)\s*([12])\W*)?(?:lesson|l)?\s*(\d{1,2})(?:\W+(?:situation|situ|sit|si|s)?\s*(\d)?)?$/)||s.match(/^(?:english|book|e)\s*([12])()()$/);
