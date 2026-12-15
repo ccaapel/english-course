@@ -114,7 +114,7 @@ function right(m,late){card=fixing=null;m.again=Date.now();if(late)m.done=m.agai
   guide('<p class="mine">perfect</p><p class="better">'+esc(m.better)+'</p>'+(using?'<p class="why">now you: '+esc(tarefa())+'</p>':late?nextChip():m.go[0]===sit.id?'':'<p class="why">now hear it</p>'+lineOf(m)));hint()}
 const nextChip=()=>{const n=suggest();return chip(n.s,n.why,n.mode)};
 function useIt(){const m=M.filter(isOpen).find(m=>m.better&&m.go[0]===sit.id);if(m)again(m,true);else task()}
-function task(){guide('<p class="mine">now you</p><p class="better">'+esc(tarefa())+'</p>')}
+function task(){guide('<p class="mine">now you</p><p class="better">'+esc(tarefa())+'</p>'+MI.convite(sit.id))}
 
 /* ---------- professor ---------- */
 const course=()=>D.lessons.map(l=>'English '+l.b+' lesson '+l.n+': '+l.obj+'. Grammar: '+l.g+'. Points: '+(l.p||[]).map(p=>JSON.stringify(p.k)).join(', ')+'. Situations: '+S.filter(s=>s.b===l.b&&s.l===l.n).map(s=>s.id+' "'+s.t+'"').join(', ')).join('\n');

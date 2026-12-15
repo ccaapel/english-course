@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>English Course</title>
-<meta name="claude:search" content="English study app with 65 short dialogues in 20 lessons. One ring of light leads each scene: listen, repeat, write and talk, with words that light up in time with the audio. A box at the bottom finds any lesson or corrects a sentence and points to the scene that teaches it. Dark screen, one colour of light per scene.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wdth,wght,ROND@25..151,1..1000,0..100&display=swap" rel="stylesheet">
@@ -50,7 +49,13 @@
       <button class="go" aria-label="send" data-i="send" data-s="22"></button></div>
   </form>
 </div>
-<dialog id="map" aria-label="all lessons"><div class="mapbox"><div class="maptop"><button data-b="1">english 1</button><button data-b="2">english 2</button><button class="x" id="mapx" aria-label="close" data-i="close" data-s="22"></button></div><div class="maps" id="maps"></div></div></dialog>
+<dialog id="map" aria-label="all lessons"><div class="mapbox"><div class="maptop"><button data-b="1">english 1</button><button data-b="2">english 2</button><button data-b="3" id="mtab">missions</button><button class="x" id="mapx" aria-label="close" data-i="close" data-s="22"></button></div><div class="maps" id="maps"></div></div></dialog>
+<dialog id="mission" aria-label="mission"><div class="glow"></div><div class="mi">
+  <div class="mitop"><b id="mi-n"></b><button type="button" class="x" id="mi-x" aria-label="close" data-i="close" data-s="22"></button></div>
+  <nav class="path" id="mi-path" aria-label="situations in this mission"></nav>
+  <main class="mist" id="mi-stage"></main>
+  <div class="mico"><button type="button" class="miring" id="mi-ring" aria-label="start"><canvas id="mi-cv" width="400" height="400"></canvas><svg viewBox="0 0 24 24" id="mi-ico" aria-hidden="true"></svg></button><p id="mi-say" aria-live="polite"></p></div>
+  <div class="mift" id="mi-foot"></div></div></dialog>
 <audio id="au" preload="auto"></audio>
 <script src="porta.js"></script>
 <script src="base.js"></script>
@@ -59,5 +64,6 @@
 <script src="guia.js"></script>
 <script src="trilho.js"></script>
 <script src="app.js"></script>
+<script src="missao.js"></script>
 </body>
 </html>

@@ -110,7 +110,7 @@ for(const n of ['pointercancel','blur'])addEventListener(n,()=>{swipe=null});
 document.addEventListener('touchstart',()=>{},{passive:true}); // sem isto o iPhone não mostra o :active dos botões
 $('slow').onclick=e=>{slow=!slow;au.defaultPlaybackRate=au.playbackRate=slow?.8:1;e.currentTarget.classList.toggle('on',slow);e.currentTarget.setAttribute('aria-pressed',slow)};
 $('eye').onclick=e=>{const on=body.classList.toggle('noeyes');e.currentTarget.classList.toggle('on',on);e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.innerHTML=svg(on?'eyeoff':'eye',22)};
-addEventListener('keydown',e=>{if(/INPUT|BUTTON/.test(e.target.tagName)||$('map').open)return;if(e.code==='Space'){e.preventDefault();$('ring').click()}if(e.key==='ArrowRight')open(cur+1);if(e.key==='ArrowLeft')open(cur-1)});
+addEventListener('keydown',e=>{if(/INPUT|BUTTON/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;if(e.code==='Space'){e.preventDefault();$('ring').click()}if(e.key==='ArrowRight')open(cur+1);if(e.key==='ArrowLeft')open(cur-1)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sossega();gravaDia()}});
 
 /* ---------- relógio: palavras no tempo do áudio, fim de cada trecho ---------- */
@@ -130,9 +130,9 @@ const suggest=()=>rank({S,P,A,M,here:sit})[0];
 function drawMap(){const bad=new Set(M.filter(isOpen).map(m=>m.go[0])),todas=rank({S,P,A,M,here:sit});
   const topo=b=>{const q=S.filter(s=>s.b===b),full=q.filter(s=>bits(s.id)===4).length,fix=q.filter(s=>bad.has(s.id)).length,o=todas.find(o=>o.s.b===b)||{s:q.find(s=>!P[s.id]&&s!==sit)||q.find(s=>s!==sit),why:'start here',mode:'listen'},{s:n,why,mode:md}=o;
     return '<button class="next" data-go="'+n.id+'" data-mode="'+md+'" style="--k:'+n.h+'"><span><small>'+esc(why)+'</small><b>'+esc(n.t)+'</b><small>english '+n.b+' · lesson '+n.l+' · '+esc(lesson(n).c)+'</small></span>'+svg('arrow',26)+'</button><p class="sum">'+full+' of '+q.length+' finished'+(fix?' · '+fix+' to fix':'')+'</p>'};
-  $('maps').innerHTML=[1,2].map(b=>'<section id="b'+b+'" aria-label="english '+b+'">'+topo(b)+'<div class="book">'+D.lessons.filter(l=>l.b===b).map(l=>'<div class="les'+(l.b===sit.b&&l.n===sit.l?' cur':'')+'"><b>'+l.n+'</b><div><p>'+esc(l.c)+'</p><div>'+S.filter(s=>s.b===b&&s.l===l.n).map(s=>'<button class="sit'+(s===sit?' here':'')+(bits(s.id)===4?' full':'')+(bad.has(s.id)?' fix':'')+'" data-go="'+s.id+'" style="--k:'+s.h+';--p:'+bits(s.id)+'"><i></i>'+esc(s.t)+'</button>').join('')+'</div></div></div>').join('')+'</div></section>').join('');tab(mb)}
+  $('maps').innerHTML=[1,2].map(b=>'<section id="b'+b+'" aria-label="english '+b+'">'+topo(b)+'<div class="book">'+D.lessons.filter(l=>l.b===b).map(l=>'<div class="les'+(l.b===sit.b&&l.n===sit.l?' cur':'')+'"><b>'+l.n+'</b><div><p>'+esc(l.c)+'</p><div>'+S.filter(s=>s.b===b&&s.l===l.n).map(s=>'<button class="sit'+(s===sit?' here':'')+(bits(s.id)===4?' full':'')+(bad.has(s.id)?' fix':'')+'" data-go="'+s.id+'" style="--k:'+s.h+';--p:'+bits(s.id)+'"><i></i>'+esc(s.t)+'</button>').join('')+'</div></div></div>').join('')+'</div></section>').join('')+'<section id="b3" aria-label="missions">'+MI.lista()+'</section>';$('mtab').classList.toggle('volta',MI.vencidas()>0);tab(mb)}
 // um livro por vez: english 1 mostra só as 10 lessons dele
-let mb=1;function tab(b){mb=b;for(const n of [1,2])$('b'+n).hidden=n!==b;document.querySelectorAll('.maptop [data-b]').forEach(x=>{x.classList.toggle('on',+x.dataset.b===b);x.setAttribute('aria-pressed',+x.dataset.b===b)});$('maps').scrollTop=0}
+let mb=1;function tab(b){mb=b;for(const n of [1,2,3])$('b'+n).hidden=n!==b;document.querySelectorAll('.maptop [data-b]').forEach(x=>{x.classList.toggle('on',+x.dataset.b===b);x.setAttribute('aria-pressed',+x.dataset.b===b)});$('maps').scrollTop=0}
 $('where').onclick=()=>{sossega();mb=sit.b;drawMap();$('map').showModal();if(sit.l>3)$('maps').querySelector('.les.cur').scrollIntoView({block:'center'})};
 $('mapx').onclick=()=>$('map').close();
 document.querySelector('.maptop').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b)tab(+b.dataset.b)});
@@ -147,7 +147,7 @@ function mark(id,bit){const old=P[id]||0,v=old|bit,a=A[id]||{r:0},now=Date.now()
 /* treino por dia: days/AAAA-MM-DD = {id, s: segundos, w: falas escritas, w1: certas de primeira}. O texto dele não é guardado */
 let resto=0,mexeu=0,sujo=false;
 const hoje=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0'),id=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());return Y[id]||(Y[id]={id,s:0,w:0,w1:0})};
-function conta(ms){if(!['play','turn','echo','write'].includes(st)||st==='write'&&performance.now()-mexeu>6e4)return; // write parado há 1 min não conta
+function conta(ms,passo=st){if(!['play','turn','echo','write','ouve','fala','cena'].includes(passo)||passo==='write'&&performance.now()-mexeu>6e4)return; // write parado há 1 min não conta
   resto+=Math.min(1000,ms);if(resto>=1000){resto-=1000;const h=hoje();h.s++;sujo=true;if(h.s%5===0)store.set('ec-days',Y)}}
 function escreveu(certa){const h=hoje();h.w++;if(certa)h.w1++;sujo=true}
 function gravaDia(){if(!sujo)return;sujo=false;store.set('ec-days',Y);const h=hoje();save('days/'+h.id,{...h})}
@@ -164,7 +164,7 @@ async function sync(){const d=await claude.use('db');if(!d)return;
   for(const id of new Set([...Object.keys(P),...Object.keys(seen)])){const o=seen[id]||{},l=A[id]||{},v=(P[id]||0)|(o.m||0),at=Math.max(o.at||0,l.at||0)||Date.now(),r=Math.max(o.r||0,l.r||0);
     P[id]=v;A[id]={at,r};if(v!==o.m||at!==o.at||r!==(o.r||0))put(id)}
   const when=m=>Math.max(m.last||0,m.again||0,m.done||0);M.forEach(m=>{const o=ms[m.id];if(!o||when(m)>when(o)){ms[m.id]=m;save('mistakes/'+m.id,m)}});M=Object.values(ms).sort((x,y)=>x.id-y.id);
-  store.set('ec-progress',P);store.set('ec-at',A);store.set('ec-mistakes',M);if(sit)steps();syncDias().catch(()=>{});if(sit&&run===inicio&&st==='idle')setMode(falta(sit.id))}
+  store.set('ec-progress',P);store.set('ec-at',A);store.set('ec-mistakes',M);if(sit)steps();syncDias().catch(()=>{});MI.junta().catch(()=>{});if(sit&&run===inicio&&st==='idle')setMode(falta(sit.id))}
 
 document.querySelectorAll('[data-i]').forEach(b=>{b.innerHTML=svg(b.dataset.i,+b.dataset.s||22)});
 

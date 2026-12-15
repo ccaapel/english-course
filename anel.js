@@ -23,7 +23,7 @@ function drawRing(now,dt,t,on){
   arco+=((turn?1:0)-arco)*Math.min(1,dt/120);
   if(turn){g.globalAlpha=arco;const p=1-Math.min(1,(now-turn.t0)/turn.d);g.beginPath();g.arc(200,200,152,-1.5708,-1.5708+6.2832*p);g.strokeStyle='#F1F2F6';g.lineWidth=5;g.lineCap='round';g.stroke();g.globalAlpha=1}
 }
-addEventListener('pointerdown',e=>{const r=document.createElement('span');r.className='tap';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';($('map').open?$('map'):body).append(r);setTimeout(()=>r.remove(),600)});
+addEventListener('pointerdown',e=>{const r=document.createElement('span');r.className='tap';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';(document.querySelector('dialog[open]')||body).append(r);setTimeout(()=>r.remove(),600)});
 
 /* ---------- reação da luz ---------- */
 const anima=(el,q,o)=>still||!el?null:el.animate(q,{duration:420,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards',...o});
