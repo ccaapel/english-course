@@ -6,7 +6,8 @@
  const cofre=rede('cofre.json').then(r=>r.json());
  const confere=async raw=>{const c=await cofre,k=await importa(raw);await decifra(k,un(c.prova).buffer);return k};
  // o app continua pedindo dados.json e a/*.mp3: aqui o pedido vira o arquivo fechado, aberto na memória
- window.fetch=(u,o)=>typeof u==='string'&&/^(dados\.json|a\/)/.test(u)?pronto.then(async k=>{const r=await rede(u+'.bin',o);if(!r.ok)return r;
+ window.fetch=(u,o)=>typeof u==='string'&&/^(dados\.json|a\/)/.test(u)?pronto.then(async k=>{// cada chave tem o seu endereço: áudio guardado com a chave antiga não abre com a nova
+   const r=await rede(u+'.bin?k='+encodeURIComponent((await cofre).prova.slice(0,12)),o);if(!r.ok)return r;
    return new Response(await decifra(k,await r.arrayBuffer()),{headers:{'content-type':u.endsWith('.mp3')?'audio/mpeg':'application/json'}})}):rede(u,o);
  const tela=()=>{const f=document.createElement('form');f.className='porta';f.innerHTML='<h2>your key</h2><p>you write it only once.</p><input type="text" name="user" value="english course" autocomplete="username" hidden><input id="chave" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="your key"><label><input type="checkbox"> show</label><button>open</button><p role="status"></p>';
    document.body.append(f);const i=f.querySelector('#chave'),s=f.querySelector('[role=status]');f.querySelector('[type=checkbox]').onchange=e=>{i.type=e.target.checked?'text':'password'};
