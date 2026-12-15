@@ -170,7 +170,7 @@ document.querySelectorAll('[data-i]').forEach(b=>{b.innerHTML=svg(b.dataset.i,+b
 
 /* ---------- começo ---------- */
 let inicio=-1; // enquanto run não muda, ele ainda não tocou em nada
-fetch('dados.json').then(r=>r.json()).then(d=>{D=d;S=d.sits;const id=location.hash.slice(1)||store.get('ec-last','e1-1-1');let i=S.findIndex(s=>s.id===id);if(i<0)i=0;hue=S[i].h;open(i,{mode:falta(S[i].id)});inicio=run;body.classList.replace('wait','boot');setTimeout(()=>body.classList.remove('boot'),1900);
+fetch('dados.json').then(r=>r.json()).then(d=>{D=d;S=d.sits;const id=/^#(e\d[\d-]+)/.exec(location.hash)?.[1]||store.get('ec-last','e1-1-1');let i=S.findIndex(s=>s.id===id);if(i<0)i=0;hue=S[i].h;open(i,{mode:falta(S[i].id)});inicio=run;body.classList.replace('wait','boot');setTimeout(()=>body.classList.remove('boot'),1900);
   document.fonts?.ready.then(()=>{fit();paint()});
   if(window.claude?.use){sync().catch(()=>{});claude.use('sample').then(s=>sample=s).catch(()=>{});
     claude.use('dictation').then(x=>{if(!x)return;dict=x;$('mic').hidden=false;let base='';
