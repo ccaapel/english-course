@@ -4,7 +4,7 @@
 const MI=(()=>{
 let N=store.get('ec-missions',{}); // {id: {id, got: [situations ganhas], n: vezes completa, at, r: revisões, hard: {situation: quando}}}
 let m=null,ri=0,k=0,st='idle',vez=null,seg=null,parado=false,run=0,fila=[],dica=false,erros=0,mh=0,antes=0,lvl=0,ph=0,laco=0;
-const a=new Audio(),box=$('mission'),E=i=>$('mi-'+i),espera=ms=>new Promise(r=>setTimeout(r,ms)),SOLTAS=new Set(['well','oh','yeah','yep','hmm','hey','so','say','look','ok']);
+const a=window.mau=new Audio(),box=$('mission'),E=i=>$('mi-'+i),espera=ms=>new Promise(r=>setTimeout(r,ms)),SOLTAS=new Set(['well','oh','yeah','yep','hmm','hey','so','say','look','ok']);
 const slug=x=>x.t.replace(/\*/g,'').toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,''),cor=t=>esc(t).replace(/\*(.+?)\*/g,'<em>$1</em>'),liso=t=>esc(t.replace(/\*/g,''));
 const reg=x=>{const id=slug(x),r=N[id]||{};return {id,got:(r.got||[]).filter(i=>x.s.some(s=>s.id===i)),n:r.n||0,at:r.at||0,r:r.r||0,hard:{...r.hard}}};
 const grava=r=>{N[r.id]=r;store.set('ec-missions',N);save('missions/'+r.id,r)};
@@ -35,7 +35,7 @@ function faltam(want,t){let g=' '+clean(t).replace(/(\d)\s*([ap])\.?m\b\.?/g,'$1
 /* ---------- tela ---------- */
 const diz=t=>E('say').textContent=t,icone=n=>{E('ico').innerHTML=ICO[n];E('ring').setAttribute('aria-label',{play:'go on',pause:'pause',repeat:'hear it again',next:'finish'}[n])};
 const s=()=>m.s[k],sd=()=>byId(s().id);
-function luz(h){box.style.setProperty('--h',h);mh=h}
+function luz(h){tons(box,h);mh=h}
 function caminho(){const r=reg(m),cena=st==='cena';E('path').style.gridTemplateColumns='repeat('+m.s.length+',1fr)';
   E('path').innerHTML=m.s.map((x,i)=>'<button type="button" data-p="'+i+'" style="--k:'+byId(x.id).h+'" class="'+(i===k&&!/idle|pronto|fim/.test(st)?'now':'')+((cena?i<k:r.got.includes(x.id)||st==='fim')?' ok':'')+'">'+esc(x.n)+'</button>').join('')}
 const fala=(f,c='')=>{const x=sd(),q=x.f[f[0]].q,eu=q===s().me;return '<div class="ln '+(eu?'me ':'')+c+'"><small>'+(eu?'you':esc(x.c[q]||q))+'</small><p>'+f.flatMap(i=>x.f[i].w).map(w=>'<span>'+esc(w[0])+'</span>').join(' ')+'</p></div>'};
@@ -47,13 +47,13 @@ const trechos=l=>l.reduce((o,i)=>{const u=o.at(-1),f=sd().f;if(u&&u.at(-1)===i-1
 async function vivo(id){while(parado&&id===run)await espera(80);if(id!==run)throw 0}
 async function toca(f,el,id){const x=sd(),u=await load(x);await vivo(id);
   if(a.dataset.id!==x.id){await new Promise((ok,no)=>{a.onloadedmetadata=ok;a.onerror=()=>no(Error('audio'));a.src=u;a.load()});a.dataset.id=x.id;await vivo(id)}
-  const ws=f.flatMap(i=>x.f[i].w),sp=el?[...el.querySelectorAll('span')]:[],fim=x.f[f.at(-1)].e+.05;a.defaultPlaybackRate=a.playbackRate=slow?.8:1;a.currentTime=Math.max(0,x.f[f[0]].s-.02);
+  const ws=f.flatMap(i=>x.f[i].w),sp=el?[...el.querySelectorAll('span')]:[],fim=x.f[f.at(-1)].e+.05;a.defaultPlaybackRate=a.playbackRate=vel();a.currentTime=Math.max(0,x.f[f[0]].s-.02);
   el?.classList.remove('hide');el?.classList.add('on');seg=x;await a.play().catch(e=>{if(e.name!=='AbortError')throw e});
   while(id===run&&a.currentTime<fim&&!a.ended){sp.forEach((e,i)=>e.classList.toggle('lit',ws[i][1]<=a.currentTime+.03));await espera(30)}
   if(id!==run)throw 0;a.pause();seg=null;el?.classList.remove('on')}
 async function tempo(d,id,minha){vez={t:performance.now(),d:d*1000,minha};try{while(performance.now()-vez.t<vez.d){if(id!==run)throw 0;if(parado){const p=performance.now();await vivo(id);vez.t+=performance.now()-p}await espera(40)}}finally{if(id===run)vez=null}}
-const dura=f=>{const x=sd();return Math.max(2.6,(x.f[f.at(-1)].e-x.f[f[0]].s)*1.3/(slow?.8:1)+1.2)};
-function cala(){run++;a.pause();seg=null;vez=null;parado=false;return run}
+const dura=f=>{const x=sd();return Math.max(2.6,(x.f[f.at(-1)].e-x.f[f[0]].s)*1.3/(vel())+1.2)};
+function cala(){run++;MIC.para();a.pause();seg=null;vez=null;parado=false;return run}
 function caiu(e){if(e===0)return;console.warn(e);cala();st='caiu';icone('play');diz('no sound now. tap the ring')}
 // um trecho interrompido por outro não é queda: só conta o erro de quem ainda está no comando
 const roda=f=>{const id=cala();return f(id).catch(e=>{if(id===run)caiu(e)})};
@@ -63,7 +63,7 @@ async function pega(id){const x=s(),antesDela=x.d.filter(i=>i<x.k[0]&&sd().f[i].
   st='ouve';dica=false;erros=0;luz(sd().h);caminho();E('foot').innerHTML='';icone('pause');palco(cue()+(ouve?fala(ouve):''));
   if(ouve){diz('listen');await tempo(.9,id);await toca(ouve,E('stage').lastElementChild,id)}
   st='write';icone('repeat');diz('what do you say?');
-  E('foot').innerHTML='<form class="askin" autocomplete="off"><input id="mi-q" aria-label="write what you say" placeholder="write what you say" enterkeyhint="send" autocapitalize="sentences" autocorrect="off" spellcheck="false"><button class="go" aria-label="send">'+svg('send',22)+'</button></form>'}
+  E('foot').innerHTML='<form class="askin" autocomplete="off"><input id="mi-q" aria-label="write what you say" placeholder="write what you say" enterkeyhint="send" autocapitalize="sentences" autocorrect="off" spellcheck="false"><button type="button" class="mic" aria-label="speak">'+svg('mic',22)+'</button><button class="go" aria-label="send">'+svg('send',22)+'</button></form>'}
 function manda(t){const x=s(),want=x.k.flatMap(i=>sd().f[i].w.map(w=>w[0])),g=faltam(want,t);E('stage').querySelector('.ln.me')?.remove();E('stage').querySelector('.hear')?.remove();E('stage').querySelector('.ln')?.classList.add('old');E('stage').insertAdjacentHTML('beforeend',fala(x.k));E('stage').scrollTop=1e5;
   const el=E('stage').lastElementChild,sp=el.querySelectorAll('span');
   if(g.length&&!erros++){cala();g.forEach(i=>{const w=want[i];sp[i].className='miss';sp[i].textContent=w[0]+'·'.repeat(Math.max(1,w.replace(/[.,!?]/g,'').length-1))});E('stage').insertAdjacentHTML('beforeend','<button type="button" class="hear">hear it</button>');E('stage').scrollTop=1e5;
@@ -108,6 +108,7 @@ E('path').onclick=e=>{const b=e.target.closest('button');if(!b)return;const era=
 E('stage').onclick=e=>{if(e.target.closest('.hear')){roda(ajuda);return}const b=e.target.closest('[data-h]');if(!b)return;const r=reg(m),i=b.dataset.h;if(i in r.hard)delete r.hard[i];else r.hard[i]=Date.now();grava(r);
   const on=i in r.hard;b.setAttribute('aria-pressed',on);b.querySelector('small').textContent=on?'tomorrow':''};
 E('foot').onsubmit=e=>{e.preventDefault();const t=E('q').value;if(t.trim()&&st==='write')manda(t)};
+E('foot').onclick=e=>{const b=e.target.closest('.mic');if(b&&st==='write'){const on=b.classList.contains('on');if(!on)cala();MIC.liga(E('q'),b,diz)}};
 E('x').onclick=()=>box.close();
 box.addEventListener('close',()=>{cala();cancelAnimationFrame(laco);gravaDia();if(m){drawMap();tab(3);$('map').showModal()}});
 addEventListener('click',e=>{const b=e.target.closest?.('[data-mi]');if(b)abre(+b.dataset.mi)});
@@ -116,12 +117,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&box.open)p
 const vv=window.visualViewport;vv?.addEventListener('resize',()=>{const kb=vv.height<innerHeight-80;box.classList.toggle('mkb',kb);box.firstElementChild.nextElementSibling.style.height=kb?vv.height+'px':'';if(kb&&box.open){scrollTo(0,0);E('stage').scrollTop=1e5}});
 
 /* ---------- anel em partes: uma por fala ganha ---------- */
-const g=E('cv').getContext('2d');let hh=0;
+const g=E('cv').getContext('2d');let hh=88;
 function quadro(now){laco=requestAnimationFrame(quadro);const dt=Math.min(60,now-antes);antes=now;if(!parado)conta(dt,st);
   const on=seg&&!a.paused;lvl+=((on?(+seg.env[Math.floor(a.currentTime/.06)]||0)/9:vez?.minha&&!parado?.3:.06)-lvl)*Math.min(1,dt/70);hh+=(((mh-hh+540)%360+360)%360-180)*Math.min(1,dt/380);if(!still)ph+=dt*(.0006+lvl*.0035);
-  g.clearRect(0,0,400,400);g.lineJoin=g.lineCap='round';const col=d=>'oklch(.78 .17 '+((hh+d+720)%360).toFixed(1)+')',cg=g.createConicGradient(ph*1.4,200,200);[[0,0],[.25,55],[.5,110],[.75,-55],[1,0]].forEach(([p,d])=>cg.addColorStop(p,col(d)));
+  g.clearRect(0,0,400,400);g.lineJoin=g.lineCap='round';const cg=g.createConicGradient(ph*1.4,200,200);volta3(hh).forEach(([p,h])=>cg.addColorStop(p,'oklch('+Math.min(.78,.63+.0024*h)+' '+Math.max(.17,.24-.0016*h)+' '+h.toFixed(1)+')'));
   const R=t=>118+(Math.sin(t*3+ph*5)*.5+Math.sin(t*5-ph*7)*.32)*(3+lvl*21)+lvl*9,risco=(de,ate,cor,w,o)=>{g.globalAlpha=o;g.strokeStyle=cor;g.lineWidth=w;g.beginPath();for(let i=0;i<=96;i++){const t=de+(ate-de)*i/96;g.lineTo(200+Math.cos(t)*R(t),200+Math.sin(t)*R(t))}g.stroke()};
-  if(/idle|ouve|write|fala|caiu/.test(st)&&!reg(m).n){const r=reg(m),n=m.s.length,p=6.2832/n;m.s.forEach((x,i)=>{const de=-1.5708+i*p+.13,ate=de+p-.26,tem=r.got.includes(x.id),aqui=i===k&&st!=='idle';risco(de,ate,tem?'oklch(.78 .17 '+byId(x.id).h+')':aqui?'#F1F2F6':'#4A4F5E',tem?15:aqui?7:5,1)})}
+  if(/idle|ouve|write|fala|caiu/.test(st)&&!reg(m).n){const r=reg(m),n=m.s.length,p=6.2832/n;m.s.forEach((x,i)=>{const de=-1.5708+i*p+.13,ate=de+p-.26,tem=r.got.includes(x.id),aqui=i===k&&st!=='idle';risco(de,ate,tem?'oklch(.78 .17 '+byId(x.id).h+')':aqui?'#F1F2F6':'#4B4B4A',tem?15:aqui?7:5,1)})}
   else{for(const w of [60,40,26])risco(0,6.2832,cg,w,.07+lvl*.07);risco(0,6.2832,cg,14,1)}
   if(vez?.minha){g.globalAlpha=1;g.strokeStyle='#F1F2F6';g.lineWidth=6;g.beginPath();g.arc(200,200,160,-1.5708,-1.5708+6.2832*Math.max(.001,1-(performance.now()-vez.t)/vez.d));if(!parado)g.stroke()}g.globalAlpha=1}
 

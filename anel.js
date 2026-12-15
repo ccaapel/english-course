@@ -1,17 +1,21 @@
 /* ---------- desenho do anel, luz e palavras ---------- */
+// só vermelho, laranja, amarelo e verde: nada entre 185 e 360, onde moram o azul e o violeta
+const par2=h=>h<120?h+60:h-60,par3=h=>h<75?Math.min(175,h+115):h<120?h-58:h-112;
+function tons(el,h){h=+h;el.style.setProperty('--h',h);el.style.setProperty('--h2',par2(h).toFixed(1));el.style.setProperty('--h3',par3(h).toFixed(1))}
+const volta3=h=>{const b=par2(h),m=(h+b)/2;return [[0,h],[.25,m],[.5,b],[.75,m],[1,h]]};
 const cv=$('cv'),g=cv.getContext('2d');let lvl=0,ph=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const brilho=document.querySelector('.glow');let corAtual='',luz=0,luzAlvo=0,giro=0,falha=0,falhaAte=0,falhas=[],arco=0;
 function drawRing(now,dt,t,on){
   let target=on?(+sit.env[Math.floor(t/.06)]||0)/9:turn?.28+.14*Math.sin(now/160):busy?.4:.06+.04*Math.sin(now/900);
   lvl+=(target-lvl)*Math.min(1,dt/70);let dh=((sit.h-hue+540)%360)-180;if(Math.abs(dh)>.3)hue=(hue+dh*Math.min(1,dt/380)+360)%360;
-  const h=hue.toFixed(1);if(h!==corAtual)root.style.setProperty('--h',corAtual=h);
+  const h=hue.toFixed(1);if(h!==corAtual)tons(root,corAtual=h);
   // a luz de baixo só muda transform e opacity: é o que o iPhone anima sem repintar a tela
   luz+=((luzAlvo-luz)*Math.min(1,dt/90));luzAlvo*=Math.exp(-dt/420);falha+=((now<falhaAte?1:0)-falha)*Math.min(1,dt/110);giro*=Math.exp(-dt/260);
   brilho.style.opacity=Math.max(.16,Math.min(1,.6+lvl*.4+luz*.4)).toFixed(3);brilho.style.transform='scaleY('+Math.max(.7,1+lvl*.22+luz*.45).toFixed(3)+')';
   if(!still)ph+=dt*(.0006+lvl*.0035+(busy?.004:0)+giro);
   g.clearRect(0,0,400,400);const R=112+luz*11,cg=g.createConicGradient?g.createConicGradient(ph*1.4,200,200):null;
-  const col=(d,l=.76,c=.17)=>'oklch('+l+' '+c+' '+((hue+d+360)%360).toFixed(1)+')';
-  if(cg){[[0,0],[.25,55],[.5,110],[.75,-55],[1,0]].forEach(([p,d])=>cg.addColorStop(p,col(d)))}
+  const col=(d,l=.76,c=.17)=>'oklch('+Math.min(l,.63+.0024*(hue+d))+' '+Math.max(c,.24-.0016*(hue+d))+' '+((hue+d+360)%360).toFixed(1)+')';
+  if(cg){volta3(hue).forEach(([p,h])=>cg.addColorStop(p,col(h-hue)))}
   g.lineJoin='round';
   for(let k=0;k<3;k++){g.beginPath();for(let a=0;a<=96;a++){const th=a/96*6.2832,w=Math.sin(th*3+ph*5+k*2)*.5+Math.sin(th*5-ph*7+k)*.32+Math.sin(th*2+ph*3)*.3,r=R+w*(3+lvl*21)*(1-k*.22)+lvl*9-k*2;
       g.lineTo(200+Math.cos(th)*r,200+Math.sin(th)*r)}g.closePath();g.strokeStyle=cg||col(0);

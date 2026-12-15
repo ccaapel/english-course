@@ -1,6 +1,5 @@
 const MODES=['listen','repeat','write','talk'];
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let D,S,cur=0,sit,mode='listen',li=0,st='idle',role='b',run=0,stopAt=null,onEnd=null,timer=null,turn=null,hue=235,missed={},using=false,own='',sample=null,dict=null,db=null,busy=null;
+let D,S,cur=0,sit,mode='listen',li=0,st='idle',role='b',run=0,stopAt=null,onEnd=null,timer=null,turn=null,hue=88,missed={},using=false,own='',sample=null,db=null,busy=null;
 let P=store.get('ec-progress',{}),M=store.get('ec-mistakes',[]),A=store.get('ec-at',{}),Y=store.get('ec-days',{}); // Y: treino por dia. A: A: {id:{at: último treino, r: revisões feitas}}
 const blobs={};
 
@@ -10,7 +9,7 @@ const bits=id=>{const m=P[id]||0;return [1,2,4,8].filter(b=>m&b).length};
 function load(s){return blobs[s.id]||(blobs[s.id]=fetch('a/'+s.id+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.blob()}).then(b=>URL.createObjectURL(b)).catch(e=>{delete blobs[s.id];throw e}))}
 
 /* ---------- uma situation ---------- */
-function halt(){run++;clearTimeout(timer);timer=null;turn=null;stopAt=null;onEnd=null;au.pause()}
+function halt(){run++;MIC.para();clearTimeout(timer);timer=null;turn=null;stopAt=null;onEnd=null;au.pause()}
 const quem=q=>sit.c[q]||q;
 function open(i,opt={}){
   halt();own='';cur=(i+S.length)%S.length;sit=S[cur];missed={};using=false;li=0;closeGuide();
@@ -24,9 +23,9 @@ function open(i,opt={}){
   store.set('ec-last',sit.id);if(location.hash!=='#'+sit.id)history.replaceState(null,'','#'+sit.id);
   setMode(opt.mode||'listen');if(opt.play)start();
 }
-let wait=null,slow=false;
+let wait=null;
 // baixa o áudio da situation aberta. sem rede, volta ao play: o próximo toque no anel tenta de novo
-function som(){const s=sit;load(s).then(u=>{if(sit!==s||au.getAttribute('src'))return;au.src=u;au.defaultPlaybackRate=au.playbackRate=slow?.8:1;if(wait){const f=wait;wait=null;f()}})
+function som(){const s=sit;load(s).then(u=>{if(sit!==s||au.getAttribute('src'))return;au.src=u;au.defaultPlaybackRate=au.playbackRate=vel();if(wait){const f=wait;wait=null;f()}})
   .catch(()=>{if(sit!==s)return;if(wait){wait=null;halt();st='idle';body.classList.remove('live');label()}say('no connection. tap the ring')})}
 addEventListener('online',()=>{if(sit&&!au.getAttribute('src')&&st==='idle'){say(mode);som()}});
 let fitted='';
@@ -54,7 +53,7 @@ new ResizeObserver(()=>{if(sit){fit();paint()}}).observe($('stage'));
 function seg(a,b,then){const r=run;stopAt=b;onEnd=()=>{if(r===run)then()};
   const go=()=>{au.currentTime=a;au.play().catch(()=>{if(r===run){halt();st='idle';label();say('tap the ring')}})};
   if(au.src&&au.readyState)go();else if(au.src)au.addEventListener('loadedmetadata',()=>{if(r===run)go()},{once:true});else{const antes=$('say').textContent;say('loading');wait=()=>{if(r===run){say(antes);seg(a,b,then)}};som()}}
-function myTurn(f,then){const r=run,d=Math.max(1.6,(f.e-f.s)*1.2/(slow?.8:1)+.7);st='turn';say('your turn');turn={t0:performance.now(),d:d*1000};
+function myTurn(f,then){const r=run,d=Math.max(1.6,(f.e-f.s)*1.2/(vel())+.7);st='turn';say('your turn');turn={t0:performance.now(),d:d*1000};
   timer=setTimeout(()=>{if(r!==run)return;turn=null;then()},d*1000)}
 /* só o essencial: escreve as 2 falas que mostram o ponto da lesson, curtas o bastante para guardar de cabeça */
 let ks=null;
@@ -108,10 +107,12 @@ addEventListener('pointerdown',e=>{swiped=false;swipe=e.isPrimary&&$('stage').co
 addEventListener('pointerup',e=>{const s=swipe;swipe=null;if(!s||s.id!==e.pointerId||!$('stage').contains(e.target))return;const d=e.clientX-s.x,v=e.clientY-s.y;if(Math.abs(d)>56&&Math.abs(d)>Math.abs(v)*1.6){swiped=true;open(cur+(d<0?1:-1))}});
 for(const n of ['pointercancel','blur'])addEventListener(n,()=>{swipe=null});
 document.addEventListener('touchstart',()=>{},{passive:true}); // sem isto o iPhone não mostra o :active dos botões
-$('slow').onclick=e=>{slow=!slow;au.defaultPlaybackRate=au.playbackRate=slow?.8:1;e.currentTarget.classList.toggle('on',slow);e.currentTarget.setAttribute('aria-pressed',slow)};
 $('eye').onclick=e=>{const on=body.classList.toggle('noeyes');e.currentTarget.classList.toggle('on',on);e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.innerHTML=svg(on?'eyeoff':'eye',22)};
 addEventListener('keydown',e=>{if(/INPUT|BUTTON/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;if(e.code==='Space'){e.preventDefault();$('ring').click()}if(e.key==='ArrowRight')open(cur+1);if(e.key==='ArrowLeft')open(cur-1)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sossega();gravaDia()}});
+
+// microfone: o áudio para antes, para ele não escrever o que o app fala
+$('mic').onclick=()=>{if(dictating()){if(st==='play'){halt();st='write';icon('repeat')}}else if(st!=='idle'&&st!=='done')sossega();MIC.liga($('q'),$('mic'),say)};
 
 /* ---------- relógio: palavras no tempo do áudio, fim de cada trecho ---------- */
 let last=0;
@@ -173,9 +174,6 @@ let inicio=-1; // enquanto run não muda, ele ainda não tocou em nada
 fetch('dados.json').then(r=>r.json()).then(d=>{D=d;S=d.sits;const id=/^#(e\d[\d-]+)/.exec(location.hash)?.[1]||store.get('ec-last','e1-1-1');let i=S.findIndex(s=>s.id===id);if(i<0)i=0;hue=S[i].h;open(i,{mode:falta(S[i].id)});inicio=run;body.classList.replace('wait','boot');setTimeout(()=>body.classList.remove('boot'),1900);
   document.fonts?.ready.then(()=>{fit();paint()});
   if(window.claude?.use){sync().catch(()=>{});claude.use('sample').then(s=>sample=s).catch(()=>{});
-    claude.use('dictation').then(x=>{if(!x)return;dict=x;$('mic').hidden=false;let base='';
-      x.onPartial(({text})=>{$('q').value=base+text});x.onFinal(({text})=>{base+=text.trim()+' ';$('q').value=base});
-      x.onState(({state})=>$('mic').classList.toggle('on',state!=='idle'));
-      $('mic').onclick=()=>{if($('mic').classList.contains('on'))return x.stop();if(!dictating()){halt();if(st!=='idle'&&st!=='done')pause()}base='';x.start().catch(()=>{$('q').focus()})}}).catch(()=>{})}
+    claude.use('dictation').then(x=>{if(x)MIC.claude(x)}).catch(()=>{})}
 }).catch(()=>{body.classList.remove('wait');say('no connection. open again')});
 addEventListener('hashchange',()=>{const i=S?S.findIndex(s=>'#'+s.id===location.hash):-1;if(i>=0&&i!==cur)open(i)});

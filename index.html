@@ -16,7 +16,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="English">
-<meta name="theme-color" content="#06070A">
+<meta name="theme-color" content="#0D0D0D">
 <meta name="robots" content="noindex,nofollow">
 </head>
 <body class="wait">
@@ -25,7 +25,7 @@
   <header class="bp" style="--d:0s">
     <button class="where" id="where" aria-label="all lessons"><span><b id="wt">&nbsp;</b><small id="wl">&nbsp;</small></span></button>
     <span class="sp"></span>
-    <button class="tog" id="slow" aria-label="slow" aria-pressed="false">0.8</button>
+    <button class="vel" type="button"></button>
     <button class="tog" id="eye" aria-label="hide text" aria-pressed="false" data-i="eye" data-s="22"></button>
   </header>
   <main class="stage bp" id="stage" style="--d:.1s">
@@ -45,13 +45,13 @@
   <form class="ask bp" id="ask" style="--d:.4s" autocomplete="off">
     <div class="guide" id="guide" hidden></div>
     <div class="askin"><input id="q" aria-label="write in english" enterkeyhint="send" autocapitalize="sentences" autocorrect="off" spellcheck="false">
-      <button type="button" class="mic" id="mic" aria-label="speak" hidden data-i="mic" data-s="22"></button>
+      <button type="button" class="mic" id="mic" aria-label="speak" data-i="mic" data-s="22"></button>
       <button class="go" aria-label="send" data-i="send" data-s="22"></button></div>
   </form>
 </div>
 <dialog id="map" aria-label="all lessons"><div class="mapbox"><div class="maptop"><button data-b="1">english 1</button><button data-b="2">english 2</button><button data-b="3" id="mtab">missions</button><button class="x" id="mapx" aria-label="close" data-i="close" data-s="22"></button></div><div class="maps" id="maps"></div></div></dialog>
 <dialog id="mission" aria-label="mission"><div class="glow"></div><div class="mi">
-  <div class="mitop"><b id="mi-n"></b><button type="button" class="x" id="mi-x" aria-label="close" data-i="close" data-s="22"></button></div>
+  <div class="mitop"><b id="mi-n"></b><button type="button" class="vel"></button><button type="button" class="x" id="mi-x" aria-label="close" data-i="close" data-s="22"></button></div>
   <nav class="path" id="mi-path" aria-label="situations in this mission"></nav>
   <main class="mist" id="mi-stage"></main>
   <div class="mico"><button type="button" class="miring" id="mi-ring" aria-label="start"><canvas id="mi-cv" width="400" height="400"></canvas><svg viewBox="0 0 24 24" id="mi-ico" aria-hidden="true"></svg></button><p id="mi-say" aria-live="polite"></p></div>
@@ -61,6 +61,7 @@
 <script src="base.js"></script>
 <script src="icones.js"></script>
 <script src="anel.js"></script>
+<script src="voz.js"></script>
 <script src="guia.js"></script>
 <script src="trilho.js"></script>
 <script src="app.js"></script>
