@@ -1,0 +1,6 @@
+.porta{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;gap:12px;max-width:420px;margin:0 auto;padding:24px}
+.porta h2{font-size:64px;line-height:.9;letter-spacing:-.04em;font-weight:680;font-variation-settings:"wdth" 88,"ROND" 100}
+.porta p{font-size:17px;color:var(--dim)}.porta [role=status]{min-height:26px;color:var(--ink)}
+.porta #chave{height:58px;padding:0 20px;border-radius:29px;background:var(--surf);border:1.5px solid var(--c1);font-size:18px;outline:0}
+.porta label{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--dim)}.porta [type=checkbox]{width:20px;height:20px;accent-color:var(--c1)}
+.porta button{height:56px;border-radius:28px;background:var(--ink);color:var(--bg);font-weight:640;font-size:18px}

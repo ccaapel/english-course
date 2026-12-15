@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>English Course</title>
+<meta name="claude:search" content="English study app with 65 short dialogues in 20 lessons. One ring of light leads each scene: listen, repeat, write and talk, with words that light up in time with the audio. A box at the bottom finds any lesson or corrects a sentence and points to the scene that teaches it. Dark screen, one colour of light per scene.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wdth,wght,ROND@25..151,1..1000,0..100&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="porta.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="English">
+<meta name="theme-color" content="#06070A">
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body class="wait">
+<div class="glow"></div>
+<div class="app">
+  <header class="bp" style="--d:0s">
+    <button class="where" id="where" aria-label="all lessons"><span><b id="wt">&nbsp;</b><small id="wl">&nbsp;</small></span></button>
+    <span class="sp"></span>
+    <button class="tog" id="slow" aria-label="slow" aria-pressed="false">0.8</button>
+    <button class="tog" id="eye" aria-label="hide text" aria-pressed="false" data-i="eye" data-s="22"></button>
+  </header>
+  <main class="stage bp" id="stage" style="--d:.1s">
+    <div class="hero" id="hero"><h1 id="h1"></h1><p class="learn" id="learn"></p><p id="gram"></p></div>
+    <ol class="reel" id="reel"></ol>
+  </main>
+  <div class="bp" style="--d:.2s">
+    <div class="core">
+      <button class="arr" id="prev" aria-label="previous situation" data-i="back" data-s="24"></button>
+      <button class="ring" id="ring" aria-label="play"><canvas id="cv" width="400" height="400"></canvas><svg viewBox="0 0 24 24" id="ico"></svg></button>
+      <button class="arr" id="next" aria-label="next situation" data-i="fwd" data-s="24"></button>
+    </div>
+    <p class="say" id="say" aria-live="polite"></p>
+  </div>
+  <nav class="steps bp" id="steps" style="--d:.3s"></nav>
+  <div class="trilho"><div class="peek" id="peek" hidden></div><nav class="rail" id="rail" aria-label="lessons"></nav></div>
+  <form class="ask bp" id="ask" style="--d:.4s" autocomplete="off">
+    <div class="guide" id="guide" hidden></div>
+    <div class="askin"><input id="q" aria-label="write in english" enterkeyhint="send" autocapitalize="sentences" autocorrect="off" spellcheck="false">
+      <button type="button" class="mic" id="mic" aria-label="speak" hidden data-i="mic" data-s="22"></button>
+      <button class="go" aria-label="send" data-i="send" data-s="22"></button></div>
+  </form>
+</div>
+<dialog id="map" aria-label="all lessons"><div class="mapbox"><div class="maptop"><button data-b="1">english 1</button><button data-b="2">english 2</button><button class="x" id="mapx" aria-label="close" data-i="close" data-s="22"></button></div><div class="maps" id="maps"></div></div></dialog>
+<audio id="au" preload="auto"></audio>
+<script src="porta.js"></script>
+<script src="base.js"></script>
+<script src="icones.js"></script>
+<script src="anel.js"></script>
+<script src="guia.js"></script>
+<script src="trilho.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
