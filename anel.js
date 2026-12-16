@@ -2,6 +2,9 @@
 // só vermelho, laranja, amarelo e verde: nada entre 185 e 360, onde moram o azul e o violeta
 const par2=h=>h<120?h+60:h-60,par3=h=>h<75?Math.min(175,h+115):h<120?h-58:h-112;
 function tons(el,h){h=+h;el.style.setProperty('--h',h);el.style.setProperty('--h2',par2(h).toFixed(1));el.style.setProperty('--h3',par3(h).toFixed(1))}
+// família de formas: 96 pontos em todas, então uma vira a outra. O CSS usa como --f-flor, --f-oval...
+const FORMA={flor:t=>.91+.09*Math.cos(6*t),oval:t=>.86+.14*Math.cos(2*t+1.57),losango:t=>.81+.19*Math.cos(4*t),trevo:t=>.88+.3*Math.cos(4*t+Math.PI),sol:t=>.94+.06*Math.cos(12*t)};
+for(const n in FORMA)root.style.setProperty('--f-'+n,'polygon('+Array.from({length:96},(_,i)=>{const t=i/48*Math.PI,m=50*FORMA[n](t);return (50+m*Math.cos(t)).toFixed(1)+'% '+(50+m*Math.sin(t)).toFixed(1)+'%'})+')');
 const volta3=h=>{const b=par2(h),m=(h+b)/2;return [[0,h],[.25,m],[.5,b],[.75,m],[1,h]]};
 const cv=$('cv'),g=cv.getContext('2d');let lvl=0,ph=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const brilho=document.querySelector('.glow');let corAtual='',luz=0,luzAlvo=0,giro=0,falha=0,falhaAte=0,falhas=[],arco=0;
@@ -82,8 +85,11 @@ addEventListener('DOMContentLoaded',()=>{
     if(de===sit&&linha!==li&&!still&&body.classList.contains('live'))its.forEach((e,j)=>{if(Math.abs(j-li)>6)return;const d=topos[j]-n[j];if(d)anima(e,[{translate:'0 '+d+'px'},{translate:'0 0'}],{duration:600});
       if(j===li||j===linha)anima(e.querySelector('button'),[{scale:j===li?.66:1.5},{scale:1}],{duration:600})});
     topos=n;linha=li;de=sit});
-  envolve('steps',()=>[...$('steps').children].map(b=>[b.getBoundingClientRect().x,b.classList.contains('on')]),a=>[...$('steps').children].forEach((b,i)=>{if(!a[i])return;const d=a[i][0]-b.getBoundingClientRect().x,on=b.classList.contains('on');
-    if(Math.abs(d)>1)anima(b,[{translate:d+'px'},{translate:'0'}],{easing:MOLA});if(on&&!a[i][1]){anima(b,[{scale:'.72 1'},{scale:'1 1'}],{easing:MOLA});anima(b.querySelector('span'),[{opacity:0},{opacity:1}],{delay:120})}}));
+  // a etapa que entra nasce da forma da etapa que saiu
+  const forma=b=>getComputedStyle(b,'::before').clipPath;
+  envolve('steps',()=>[...$('steps').children].map(b=>[b.getBoundingClientRect().x,b.classList.contains('on'),b.classList.contains('on')&&!still?forma(b):'']),a=>[...$('steps').children].forEach((b,i)=>{if(!a[i])return;const d=a[i][0]-b.getBoundingClientRect().x,on=b.classList.contains('on');
+    if(Math.abs(d)>1)anima(b,[{translate:d+'px'},{translate:'0'}],{easing:MOLA});if(on&&!a[i][1]){anima(b,[{scale:'.72 1'},{scale:'1 1'}],{easing:MOLA});anima(b.querySelector('span'),[{opacity:0},{opacity:1}],{delay:120});
+      const de=a.find(x=>x[1])?.[2];if(de)anima(b,[{clipPath:de,rotate:'-90deg'},{clipPath:forma(b),rotate:'0deg'}],{duration:500,pseudoElement:'::before'})}}));
   envolve('icon',()=>$('ico').innerHTML,a=>{if(a&&a!==$('ico').innerHTML)anima($('ico'),[{opacity:0,transform:'scale(.45)'},{opacity:1,transform:'none'}],{duration:340,easing:MOLA})});
   envolve('say',()=>$('say').textContent,a=>{if(a!==$('say').textContent)anima($('say'),[{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:300})});
   envolve('check',null,()=>{const m=missed[li];if(!m)return;if(!m.gaps.length)return acerto();erro(m.gaps,sit.f[li].w.length);
