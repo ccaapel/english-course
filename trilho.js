@@ -5,9 +5,9 @@ let rb=0,de=null,les=0,fila=-1,preso=false;
 const doLes=(b,n)=>S.filter(s=>s.b===b&&s.l===n);
 function rail(){if(preso||!S)return;if(de!==sit){de=sit;rb=sit.b}
   $('rail').innerHTML='<button type="button" class="bk" aria-label="change to english '+(3-rb)+'"><small>english</small>'+rb+'</button>'+D.lessons.filter(l=>l.b===rb).map(l=>{const q=doLes(rb,l.n),p=q.reduce((a,s)=>a+bits(s.id),0)/q.length/4;
-    return '<button type="button" data-l="'+l.n+'" aria-label="lesson '+l.n+', '+esc(l.c)+'" class="'+(l.n===sit.l&&rb===sit.b?'cur ':'')+(l.n===les&&!$('peek').hidden?'sel':'')+'" style="--p:'+p+'">'+l.n+'</button>'}).join('')}
+    return '<button type="button" data-l="'+l.n+'" aria-label="lesson '+l.n+', '+esc(l.c)+'" class="'+(l.n===sit.l&&rb===sit.b?'cur ':'')+(l.n===les&&!$('peek').hidden?'sel':'')+'" style="--p:'+p+'">'+l.n+'</button>'}).join('');lista()}
 function peek(n){if(n===les&&!$('peek').hidden)return;les=n;fila=-1;const l=D.lessons.find(l=>l.b===rb&&l.n===n);
-  $('peek').innerHTML='<p><b>lesson '+n+'</b> '+esc(l.c)+'</p>'+doLes(rb,n).map(s=>'<button type="button" data-go="'+s.id+'" class="'+(s===sit?'here':'')+'" style="--k:'+s.h+';--p:'+bits(s.id)+'"><i></i>'+esc(s.t)+'</button>').join('');
+  $('peek').innerHTML='<p><b>Lesson '+n+'</b> '+esc(l.c)+'</p>'+doLes(rb,n).map(s=>'<button type="button" data-go="'+s.id+'" class="'+(s===sit?'here':'')+'" style="--k:'+s.h+';--p:'+bits(s.id)+'"><i></i>'+esc(s.t)+'</button>').join('');
   $('peek').hidden=false;marca()}
 function marca(){for(const b of $('rail').children)b.classList.toggle('sel',+b.dataset.l===les&&!$('peek').hidden)}
 function unpeek(){if($('peek').hidden)return;$('peek').hidden=true;les=0;fila=-1;marca()}
@@ -27,3 +27,14 @@ function vai(id){unpeek();$('q').value='';$('q').blur();open(S.findIndex(s=>s.id
  p.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)vai(b.dataset.go)});
  addEventListener('pointerdown',e=>{if(!e.target.closest('#rail,#peek'))unpeek()});
  addEventListener('keydown',e=>{if(e.key==='Escape')unpeek()})}
+
+/* computador: as lessons do livro ficam abertas ao lado (a mesma medida do estilo.css). um clique abre qualquer situation */
+const LARGO=matchMedia('(min-width:900px) and (min-height:480px)'),LI=document.createElement('aside');let lb=0,dono=null;
+LI.className='lista';LI.setAttribute('aria-label','lessons');LI.innerHTML='<nav></nav><div class="rola"></div>';document.querySelector('.app').prepend(LI);
+function lista(){if(!S||!sit||!LARGO.matches)return;const novo=dono!==sit;if(novo){dono=sit;lb=sit.b}
+  LI.firstChild.innerHTML=[1,2].map(b=>'<button type="button" data-b="'+b+'" aria-pressed="'+(b===lb)+'">english '+b+'</button>').join('');
+  const r=LI.lastChild,y=r.scrollTop;
+  r.innerHTML=D.lessons.filter(l=>l.b===lb).map(l=>'<div class="les'+(l.b===sit.b&&l.n===sit.l?' cur':'')+'"><b>'+l.n+'</b><div><p>'+esc(l.c)+'</p><div>'+doLes(lb,l.n).map(s=>'<button type="button" class="sit'+(s===sit?' here':'')+(bits(s.id)===4?' full':'')+'" data-go="'+s.id+'" style="--k:'+s.h+';--p:'+bits(s.id)+'"><i></i>'+esc(s.t)+'</button>').join('')+'</div></div></div>').join('');
+  r.scrollTop=y;const c=novo&&r.querySelector('.here');if(c){const a=c.getBoundingClientRect(),q=r.getBoundingClientRect();if(a.top<q.top||a.bottom>q.bottom)r.scrollTop+=a.top-q.top-q.height/2}}
+LI.onclick=e=>{const b=e.target.closest('[data-b]'),g=e.target.closest('[data-go]');if(b){lb=+b.dataset.b;lista();LI.lastChild.scrollTop=0}if(g)vai(g.dataset.go)};
+LARGO.addEventListener('change',()=>{dono=null;lista()});

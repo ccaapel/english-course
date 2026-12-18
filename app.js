@@ -13,7 +13,7 @@ function halt(){run++;MIC.para();clearTimeout(timer);timer=null;turn=null;stopAt
 const quem=q=>sit.c[q]||q;
 function open(i,opt={}){
   halt();own='';cur=(i+S.length)%S.length;sit=S[cur];missed={};using=false;li=0;closeGuide();
-  $('wt').textContent=sit.t;$('wl').textContent='english '+sit.b+' · lesson '+sit.l+' · '+sit.n+' of '+doLes(sit.b,sit.l).length;
+  $('wt').textContent=sit.t;$('wl').textContent='English '+sit.b+' · Lesson '+sit.l+' · '+sit.n+' of '+doLes(sit.b,sit.l).length;
   let k=0;$('h1').innerHTML=sit.t.split(' ').map(w=>'<span>'+[...w].map(c=>'<i style="--i:'+(k++)+'">'+esc(c)+'</i>').join('')+'</span>').join(' ');$('h1').setAttribute('aria-label',sit.t);
   const L=lesson(sit);$('learn').textContent=L.c;$('gram').textContent=L.g.split('; ').slice(0,2).join(' · ');fit();
   const qs=[...new Set(sit.f.map(f=>f.q))];role=qs[1]||qs[0];
@@ -29,7 +29,11 @@ function som(){const s=sit;load(s).then(u=>{if(sit!==s||au.getAttribute('src'))r
   .catch(()=>{if(sit!==s)return;if(wait){wait=null;halt();st='idle';body.classList.remove('live');label()}say('no connection. tap the ring')})}
 addEventListener('online',()=>{if(sit&&!au.getAttribute('src')&&st==='idle'){say(mode);som()}});
 let fitted='';
-function fit(){const h=$('h1'),box=$('stage'),k=[sit.id,box.clientWidth,box.clientHeight,document.fonts?.status].join();if(k===fitted)return;fitted=k;h.classList.add('fit');let s=Math.min(132,box.clientWidth*.31);const room=box.clientHeight*.86;h.style.fontSize=s+'px';
+function fit(){const h=$('h1'),box=$('stage'),k=[sit.id,box.clientWidth,box.clientHeight,document.fonts?.status].join();if(k===fitted)return;fitted=k;h.classList.add('fit');
+  // tela larga: o título enche o palco; busca binária, 8 medidas
+  if(LARGO.matches){const extra=$('learn').offsetHeight+$('gram').offsetHeight+parseFloat(getComputedStyle($('learn')).marginTop)+4,cabe=s=>{h.style.fontSize=s+'px';return ![...h.children].some(w=>w.offsetWidth>box.clientWidth)&&h.offsetWidth<=box.clientWidth&&h.offsetHeight+extra<=box.clientHeight*.94};
+    let a=30,b=Math.floor(Math.min(box.clientHeight*.8,box.clientWidth*.31));while(a<b){const m=Math.ceil((a+b)/2);if(cabe(m))a=m;else b=m-1}h.style.fontSize=a+'px';h.classList.remove('fit');return}
+  let s=Math.min(132,box.clientWidth*.31);const room=box.clientHeight*.86;h.style.fontSize=s+'px';
   while(s>30&&([...h.children].some(w=>w.offsetWidth>box.clientWidth)||h.offsetHeight+$('learn').offsetHeight+$('gram').offsetHeight+22>room)){s-=3;h.style.fontSize=s+'px'}h.classList.remove('fit')}
 function setMode(m){halt();gravaDia();feito.clear();if(mode==='write')$('q').value='';wait=null;mode=m;st='idle';li=0;missed={};using=false;body.classList.remove('live');body.dataset.mode=m;steps();paint();label();hint()}
 function steps(){rail();const m=P[sit.id]||0;$('steps').innerHTML=MODES.map((k,i)=>'<button type="button" data-m="'+k+'" aria-label="'+k+'" aria-pressed="'+(k===mode)+'" class="'+(k===mode?'on ':'')+(m&(1<<i)?'done':'')+'">'+svg(k)+'<span>'+k+'</span></button>').join('')}
@@ -68,7 +72,8 @@ const feito=new Set();const completo=()=>(mode==='write'?keys():sit.f.map((_,j)=
 const falta=id=>{const m=P[id]||0;return m&&m<15?MODES.find((_,i)=>!(m&1<<i)):'listen'};
 function listen(){seg(Math.max(0,sit.f[li].s-.02),sit.f[sit.f.length-1].e,finish)}
 function repeat(){const f=sit.f[li];st='play';label();say('listen');paint();
-  seg(f.s,f.e,()=>myTurn(f,()=>{feito.add(li);if(++li<sit.f.length)repeat();else{li--;finish()}}))}
+  // shadowing: ouve a fala e depois fala junto com ela, por cima da voz. Falar sozinho fica no talk
+  seg(f.s,f.e,()=>{st='turn';say('say it together');later(()=>seg(f.s,f.e,()=>later(()=>{feito.add(li);if(++li<sit.f.length)repeat();else{li--;finish()}},350)),450)})}
 function dictate(){const f=sit.f[li];mexeu=performance.now();st='play';label();paint();say((keys().indexOf(li)+1)+' of '+keys().length);hint();seg(f.s,f.e,()=>{st='write';label();icon('repeat');$('ring').setAttribute('aria-label','hear it again')})}
 function talk(){const f=sit.f[li],mine=f.q===role;paint();
   const nx=()=>later(()=>{feito.add(li);if(++li<sit.f.length)talk();else{li--;finish()}},250);
@@ -117,7 +122,7 @@ $('mic').onclick=()=>{if(dictating()){if(st==='play'){halt();st='write';icon('re
 /* ---------- relógio: palavras no tempo do áudio, fim de cada trecho ---------- */
 let last=0;
 function frame(now){requestAnimationFrame(frame);if(!sit)return;conta(now-last);const dt=Math.min(50,now-last);last=now;
-  const t=au.currentTime,on=!au.paused;drawRing(now,dt,t,on);
+  const t=au.currentTime,on=!au.paused;drawRing(now,dt,t,on);falaForma(on);
   if(on){
     if(mode==='listen'&&stopAt>sit.f[li].e+.2){let j=li;while(j<sit.f.length-1&&t>=sit.f[j+1].s-.05)j++;if(j!==li){for(;li<j;li++)feito.add(li);paint()}}
     if(mode!=='write'){const f=sit.f[li],el=$('reel').children[li];f.w.forEach((w,x)=>{const c=el.querySelectorAll('.w')[x].classList;if(c.contains('gap'))return;const n=t>=w[1]-.03&&t<w[2]+.04;c.toggle('on',t>=w[1]-.03);c.toggle('now',n)})}
@@ -130,7 +135,7 @@ requestAnimationFrame(frame);
 const suggest=()=>rank({S,P,A,M,here:sit})[0];
 function drawMap(){const bad=new Set(M.filter(isOpen).map(m=>m.go[0])),todas=rank({S,P,A,M,here:sit});
   const topo=b=>{const q=S.filter(s=>s.b===b),full=q.filter(s=>bits(s.id)===4).length,fix=q.filter(s=>bad.has(s.id)).length,o=todas.find(o=>o.s.b===b)||{s:q.find(s=>!P[s.id]&&s!==sit)||q.find(s=>s!==sit),why:'start here',mode:'listen'},{s:n,why,mode:md}=o;
-    return '<button class="next" data-go="'+n.id+'" data-mode="'+md+'" style="--k:'+n.h+'"><span><small>'+esc(why)+'</small><b>'+esc(n.t)+'</b><small>english '+n.b+' · lesson '+n.l+' · '+esc(lesson(n).c)+'</small></span>'+svg('arrow',26)+'</button><p class="sum">'+full+' of '+q.length+' finished'+(fix?' · '+fix+' to fix':'')+'</p>'};
+    return '<button class="next" data-go="'+n.id+'" data-mode="'+md+'" style="--k:'+n.h+'"><span><small>'+esc(why)+'</small><b>'+esc(n.t)+'</b><small>English '+n.b+' · Lesson '+n.l+' · '+esc(lesson(n).c)+'</small></span>'+svg('arrow',26)+'</button><p class="sum">'+full+' of '+q.length+' finished'+(fix?' · '+fix+' to fix':'')+'<button type="button" class="forma"><i></i></button></p>'};
   $('maps').innerHTML=[1,2].map(b=>'<section id="b'+b+'" aria-label="english '+b+'">'+topo(b)+'<div class="book">'+D.lessons.filter(l=>l.b===b).map(l=>'<div class="les'+(l.b===sit.b&&l.n===sit.l?' cur':'')+'"><b>'+l.n+'</b><div><p>'+esc(l.c)+'</p><div>'+S.filter(s=>s.b===b&&s.l===l.n).map(s=>'<button class="sit'+(s===sit?' here':'')+(bits(s.id)===4?' full':'')+(bad.has(s.id)?' fix':'')+'" data-go="'+s.id+'" style="--k:'+s.h+';--p:'+bits(s.id)+'"><i></i>'+esc(s.t)+'</button>').join('')+'</div></div></div>').join('')+'</div></section>').join('')+'<section id="b3" aria-label="missions">'+MI.lista()+'</section>';$('mtab').classList.toggle('volta',MI.vencidas()>0);tab(mb)}
 // um livro por vez: english 1 mostra só as 10 lessons dele
 let mb=1;function tab(b){mb=b;for(const n of [1,2,3])$('b'+n).hidden=n!==b;document.querySelectorAll('.maptop [data-b]').forEach(x=>{x.classList.toggle('on',+x.dataset.b===b);x.setAttribute('aria-pressed',+x.dataset.b===b)});$('maps').scrollTop=0}

@@ -2,8 +2,8 @@
 // só vermelho, laranja, amarelo e verde: nada entre 185 e 360, onde moram o azul e o violeta
 const par2=h=>h<120?h+60:h-60,par3=h=>h<75?Math.min(175,h+115):h<120?h-58:h-112;
 function tons(el,h){h=+h;el.style.setProperty('--h',h);el.style.setProperty('--h2',par2(h).toFixed(1));el.style.setProperty('--h3',par3(h).toFixed(1))}
-// família de formas: 96 pontos em todas, então uma vira a outra. O CSS usa como --f-flor, --f-oval...
-const FORMA={flor:t=>.91+.09*Math.cos(6*t),oval:t=>.86+.14*Math.cos(2*t+1.57),losango:t=>.81+.19*Math.cos(4*t),trevo:t=>.88+.3*Math.cos(4*t+Math.PI),sol:t=>.94+.06*Math.cos(12*t)};
+// família de formas: 96 pontos em todas, então uma vira a outra. O CSS usa como --f-cheia, --f-oval...
+const FORMA={cheia:t=>1/Math.pow(Math.abs(Math.cos(t))**4+Math.abs(Math.sin(t))**4,.25)*.94,oval:t=>.86+.14*Math.cos(2*t+1.57),losango:t=>.81+.19*Math.cos(4*t),trevo:t=>.88+.3*Math.cos(4*t+Math.PI),sol:t=>.94+.06*Math.cos(12*t)};
 for(const n in FORMA)root.style.setProperty('--f-'+n,'polygon('+Array.from({length:96},(_,i)=>{const t=i/48*Math.PI,m=50*FORMA[n](t);return (50+m*Math.cos(t)).toFixed(1)+'% '+(50+m*Math.sin(t)).toFixed(1)+'%'})+')');
 const volta3=h=>{const b=par2(h),m=(h+b)/2;return [[0,h],[.25,m],[.5,b],[.75,m],[1,h]]};
 const cv=$('cv'),g=cv.getContext('2d');let lvl=0,ph=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;

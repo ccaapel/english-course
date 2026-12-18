@@ -58,7 +58,7 @@ function falas(q){vocab=vocab||new Set(S.flatMap(s=>s.f.flatMap(f=>f.w.map(w=>no
   for(const s of S){let m=null;s.f.forEach((f,j)=>{const ws=f.w.map(w=>norm(w[0])),x=[];let p=0;for(const k of kk){let b=0,bi=-1;ws.forEach((w,i)=>{const v=x.includes(i)?0:bate(w,k);if(v>b){b=v;bi=i}});if(!b)return;p+=b;x.push(bi)}
       if(x.every((v,i)=>!i||v===x[i-1]+1))p+=3;if(ws.length>=4&&ws.length<=10)p+=1;if(!m||p>m.p)m={s,j,x,p}});if(m)out.push(m)}
   return out.sort((a,b)=>b.p-a.p)}
-const chipFala=h=>{const w=h.s.f[h.j].w.map(w=>w[0]);return '<button type="button" class="to fala" data-go="'+h.s.id+'" data-j="'+h.j+'" data-w="'+esc([...h.x].sort((a,b)=>a-b).map(i=>w[i].replace(/[^\w'-]/g,'').toLowerCase()).join(' '))+'" style="--k:'+h.s.h+'"><i>'+svg('play',18)+'</i><span><b>'+w.map((t,i)=>h.x.includes(i)?'<mark>'+esc(t)+'</mark>':esc(t)).join(' ')+'</b><small>'+esc(h.s.t)+' · english '+h.s.b+' · lesson '+h.s.l+'</small></span></button>'};
+const chipFala=h=>{const w=h.s.f[h.j].w.map(w=>w[0]);return '<button type="button" class="to fala" data-go="'+h.s.id+'" data-j="'+h.j+'" data-w="'+esc([...h.x].sort((a,b)=>a-b).map(i=>w[i].replace(/[^\w'-]/g,'').toLowerCase()).join(' '))+'" style="--k:'+h.s.h+'"><i>'+svg('play',18)+'</i><span><b>'+w.map((t,i)=>h.x.includes(i)?'<mark>'+esc(t)+'</mark>':esc(t)).join(' ')+'</b><small>'+esc(h.s.t)+' · English '+h.s.b+' · Lesson '+h.s.l+'</small></span></button>'};
 // toca só aquela fala e pede uma frase dele com a mesma palavra
 function abreFala(id,j,w){open(S.indexOf(byId(id)));li=j;st='play';body.classList.add('live');label();paint();say('listen');const f=sit.f[j];
   seg(f.s,f.e,()=>{pause(sit.t.toLowerCase());using=true;own='Write your sentence with “'+w+'”.';task();hint()})}
@@ -78,7 +78,7 @@ function find(q){const s=numera(q);if(!s)return [];
   words=words||S.map(x=>({t:x.t.toLowerCase(),l:(lesson(x).c+' '+lesson(x).obj+' '+lesson(x).g).toLowerCase(),f:x.f.map(f=>f.w.map(w=>w[0]).join(' ').toLowerCase()).join(' ')}));
   if(s.length<3)return [];const ks=s.split(/\s+/).filter(k=>k.length>2);
   return S.map((x,i)=>{const w=words[i];let p=(w.t.includes(s)?12:0)+(w.f.includes(s)?6:0);for(const k of ks){const r=new RegExp('\\b'+k.replace(/[^\w']/g,''));p+=(r.test(w.t)?4:0)+(r.test(w.l)?1:0)+(r.test(w.f)?1:0)}return [p,x]}).filter(a=>a[0]>=(ks.length>2?ks.length+1:1)).sort((a,b)=>b[0]-a[0]).map(a=>a[1])}
-const chip=(s,small='',mode='listen')=>'<button type="button" class="to" data-go="'+s.id+'" data-mode="'+mode+'" style="--k:'+s.h+'"><i>'+svg('play',18)+'</i><span><b>'+esc(s.t)+'</b><small>'+esc(small||'english '+s.b+' · lesson '+s.l+' · '+lesson(s).c)+'</small></span></button>';
+const chip=(s,small='',mode='listen')=>'<button type="button" class="to" data-go="'+s.id+'" data-mode="'+mode+'" style="--k:'+s.h+'"><i>'+svg('play',18)+'</i><span><b>'+esc(s.t)+'</b><small>'+esc(small||'English '+s.b+' · Lesson '+s.l+' · '+lesson(s).c)+'</small></span></button>';
 const byId=id=>S.find(s=>s.id===id);
 function guide(html){$('guide').innerHTML='<button type="button" class="x" aria-label="close">'+svg('close')+'</button>'+html;$('guide').hidden=false;$('guide').scrollTop=0;$('guide').classList.remove('list')}
 function closeGuide(){card=fixing=null;$('guide').hidden=true;if(busy){busy.abort();busy=null}$('ask').classList.remove('thinking')}
