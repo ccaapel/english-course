@@ -18,7 +18,7 @@
  // no iPhone, o ícone da tela inicial guarda o endereço da página: com a chave nele, o app nunca pergunta
  const iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
  if(iphone)document.querySelector('link[rel=manifest]')?.remove();
- const entra=(raw,k)=>{guarda(raw);abre(k);if(iphone&&!navigator.standalone)setTimeout(()=>history.replaceState(null,'','#k='+url(b64(raw))),1500)};
+ let livre=false;const entra=(raw,k)=>{guarda(raw);abre(k);if(iphone&&!navigator.standalone&&!livre)setTimeout(()=>history.replaceState(null,'','#k='+url(b64(raw))),1500)};
  const tela=()=>{const f=document.createElement('form');f.className='porta';f.innerHTML='<h2>your key</h2><p>you write it only once.</p><input type="text" name="user" value="english course" autocomplete="username" hidden><input id="chave" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="your key"><label><input type="checkbox"> show</label><button>open</button><p role="status"></p>';
    document.body.append(f);const i=f.querySelector('#chave'),s=f.querySelector('[role=status]');f.querySelector('[type=checkbox]').onchange=e=>{i.type=e.target.checked?'text':'password'};
    f.onsubmit=async e=>{e.preventDefault();if(!i.value.trim())return;s.textContent='one moment';
@@ -28,5 +28,7 @@
    // primeiro a chave já guardada, depois a do endereço; só pergunta se nenhuma das duas abre
    for(const pega of [g&&(()=>un(g)),noEndereco&&(()=>noEndereco.length>40?deUrl(noEndereco):deFrase(decodeURIComponent(noEndereco)))])if(pega)
      try{const raw=await pega();try{return entra(raw,await confere(raw))}catch(e){if(e instanceof TypeError)return abre(await importa(raw))}}catch(e){}
+   // site sem senha: a chave vem com ele e ninguém digita nada
+   try{const a=(await cofre).aberta;if(a){livre=true;const raw=un(a);return entra(raw,await confere(raw))}}catch(e){}
    tela()})();
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}

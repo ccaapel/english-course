@@ -1,6 +1,6 @@
 const MODES=['listen','repeat','write','talk'];
 let D,S,cur=0,sit,mode='listen',li=0,st='idle',role='b',run=0,stopAt=null,onEnd=null,timer=null,turn=null,hue=88,missed={},using=false,own='',sample=null,db=null,busy=null;
-let P=store.get('ec-progress',{}),M=store.get('ec-mistakes',[]),A=store.get('ec-at',{}),Y=store.get('ec-days',{}); // Y: treino por dia. A: A: {id:{at: último treino, r: revisões feitas}}
+let P=oculto?{}:store.get('ec-progress',{}),M=oculto?[]:store.get('ec-mistakes',[]),A=oculto?{}:store.get('ec-at',{}),Y=oculto?{}:store.get('ec-days',{}); // Y: treino por dia. A: A: {id:{at: último treino, r: revisões feitas}}
 const blobs={};
 
 /* ---------- dados ---------- */
@@ -134,9 +134,9 @@ requestAnimationFrame(frame);
 /* ---------- mapa: tudo a 2 toques ---------- */
 const suggest=()=>rank({S,P,A,M,here:sit})[0];
 function drawMap(){const bad=new Set(M.filter(isOpen).map(m=>m.go[0])),todas=rank({S,P,A,M,here:sit});
-  const topo=b=>{const q=S.filter(s=>s.b===b),full=q.filter(s=>bits(s.id)===4).length,fix=q.filter(s=>bad.has(s.id)).length,o=todas.find(o=>o.s.b===b)||{s:q.find(s=>!P[s.id]&&s!==sit)||q.find(s=>s!==sit),why:'start here',mode:'listen'},{s:n,why,mode:md}=o;
-    return '<button class="next" data-go="'+n.id+'" data-mode="'+md+'" style="--k:'+n.h+'"><span><small>'+esc(why)+'</small><b>'+esc(n.t)+'</b><small>English '+n.b+' · Lesson '+n.l+' · '+esc(lesson(n).c)+'</small></span>'+svg('arrow',26)+'</button><p class="sum">'+full+' of '+q.length+' finished'+(fix?' · '+fix+' to fix':'')+'<button type="button" class="forma"><i></i></button></p>'};
-  $('maps').innerHTML=[1,2].map(b=>'<section id="b'+b+'" aria-label="english '+b+'">'+topo(b)+'<div class="book">'+D.lessons.filter(l=>l.b===b).map(l=>'<div class="les'+(l.b===sit.b&&l.n===sit.l?' cur':'')+'"><b>'+l.n+'</b><div><p>'+esc(l.c)+'</p><div>'+S.filter(s=>s.b===b&&s.l===l.n).map(s=>'<button class="sit'+(s===sit?' here':'')+(bits(s.id)===4?' full':'')+(bad.has(s.id)?' fix':'')+'" data-go="'+s.id+'" style="--k:'+s.h+';--p:'+bits(s.id)+'"><i></i>'+esc(s.t)+'</button>').join('')+'</div></div></div>').join('')+'</div></section>').join('')+'<section id="b3" aria-label="missions">'+MI.lista()+'</section>';$('mtab').classList.toggle('volta',MI.vencidas()>0);tab(mb)}
+  const pe='<button type="button" class="forma"><i></i></button><button type="button" class="modo"></button></p>',topo=b=>{if(oculto)return '<p class="sum"><span>nothing is saved</span>'+pe;const q=S.filter(s=>s.b===b),full=q.filter(s=>bits(s.id)===4).length,fix=q.filter(s=>bad.has(s.id)).length,o=todas.find(o=>o.s.b===b)||{s:q.find(s=>!P[s.id]&&s!==sit)||q.find(s=>s!==sit),why:'start here',mode:'listen'},{s:n,why,mode:md}=o;
+    return '<button class="next" data-go="'+n.id+'" data-mode="'+md+'" style="--k:'+n.h+'"><span><small>'+esc(why)+'</small><b>'+esc(n.t)+'</b><small>English '+n.b+' · Lesson '+n.l+' · '+esc(lesson(n).c)+'</small></span>'+svg('arrow',26)+'</button><p class="sum"><span>'+full+' of '+q.length+' finished'+(fix?' · '+fix+' to fix':'')+'</span>'+pe};
+  $('maps').innerHTML=[1,2].map(b=>'<section id="b'+b+'" aria-label="english '+b+'">'+topo(b)+'<div class="book">'+D.lessons.filter(l=>l.b===b).map(l=>'<div class="les'+(l.b===sit.b&&l.n===sit.l?' cur':'')+'"><b>'+l.n+'</b><div><p>'+esc(l.c)+'</p><div>'+S.filter(s=>s.b===b&&s.l===l.n).map(s=>'<button class="sit'+(s===sit?' here':'')+(bits(s.id)===4?' full':'')+(bad.has(s.id)?' fix':'')+'" data-go="'+s.id+'" style="--k:'+s.h+';--p:'+bits(s.id)+'"><i></i>'+esc(s.t)+'</button>').join('')+'</div></div></div>').join('')+'</div>'+CALL.rodape()+'</section>').join('')+'<section id="b3" aria-label="missions">'+MI.lista()+'</section>';$('mtab').classList.toggle('volta',MI.vencidas()>0);$('mtab').hidden=oculto;CALL.pintaModo();tab(mb)}
 // um livro por vez: english 1 mostra só as 10 lessons dele
 let mb=1;function tab(b){mb=b;for(const n of [1,2,3])$('b'+n).hidden=n!==b;document.querySelectorAll('.maptop [data-b]').forEach(x=>{x.classList.toggle('on',+x.dataset.b===b);x.setAttribute('aria-pressed',+x.dataset.b===b)});$('maps').scrollTop=0}
 $('where').onclick=()=>{sossega();mb=sit.b;drawMap();$('map').showModal();if(sit.l>3)$('maps').querySelector('.les.cur').scrollIntoView({block:'center'})};
@@ -145,10 +145,10 @@ document.querySelector('.maptop').addEventListener('click',e=>{const b=e.target.
 $('maps').onclick=e=>{const b=e.target.closest('[data-go]');if(b){$('map').close();open(S.findIndex(s=>s.id===b.dataset.go),{play:true,mode:b.dataset.mode})}};
 
 /* ---------- progresso ---------- */
-let chain=Promise.resolve();const save=(p,v)=>{if(db)chain=chain.then(()=>db.doc(p).set(v)).catch(()=>{})};
+let chain=Promise.resolve();const save=(p,v)=>{if(db&&!oculto)chain=chain.then(()=>db.doc(p).set(v)).catch(()=>{})};
 const put=id=>save('progress/'+id,{id,m:P[id],...A[id]});
 // at é o último treino. revisão conta (r+1) quando a situation está completa, a data venceu e ele fez mais que ouvir
-function mark(id,bit){const old=P[id]||0,v=old|bit,a=A[id]||{r:0},now=Date.now();
+function mark(id,bit){if(oculto)return steps();const old=P[id]||0,v=old|bit,a=A[id]||{r:0},now=Date.now();
   if(v!==old||bit>1){const due=old===15&&(!a.at||dayOf(now)-dayOf(a.at)>=dueIn(a));P[id]=v;A[id]={at:now,r:(a.r||0)+(due?1:0)};store.set('ec-progress',P);store.set('ec-at',A);put(id)}steps()}
 /* treino por dia: days/AAAA-MM-DD = {id, s: segundos, w: falas escritas, w1: certas de primeira}. O texto dele não é guardado */
 let resto=0,mexeu=0,sujo=false;
@@ -158,15 +158,15 @@ function conta(ms,passo=st){if(!['play','turn','echo','write','ouve','fala','cen
 function escreveu(certa){const h=hoje();h.w++;if(certa)h.w1++;sujo=true}
 function gravaDia(){if(!sujo)return;sujo=false;store.set('ec-days',Y);const h=hoje();save('days/'+h.id,{...h})}
 for(const n of ['pointerdown','keydown','input'])addEventListener(n,()=>{mexeu=performance.now()},true);
-async function syncDias(){const q=await db.collection('days').get(),la={};q.docs.forEach(x=>{const v=x.data();if(v?.id)la[v.id]=v});
+async function syncDias(){const q=await db.collection('days').get(),la={};if(oculto)return;q.docs.forEach(x=>{const v=x.data();if(v?.id)la[v.id]=v});
   for(const id of new Set([...Object.keys(Y),...Object.keys(la)])){const a=Y[id]||{},o=la[id]||{},v={id};for(const k of ['s','w','w1'])v[k]=Math.max(a[k]||0,o[k]||0);
     Y[id]=v;if(['s','w','w1'].some(k=>v[k]!==o[k]))save('days/'+id,{...v})}store.set('ec-days',Y)}
 function keep(m){store.set('ec-mistakes',M);save('mistakes/'+m.id,m)}
 // o mesmo erro outra vez não vira linha nova: volta a contar como recente
 function slip(m){const o=M.find(x=>isOpen(x)&&x.better&&same(x.better,m.better));if(o)Object.assign(o,{t:m.t,why:m.why,last:Date.now(),again:0},m.go.length?{go:m.go,k:m.k||''}:{});else{M.push(m);M=M.slice(-200)}keep(o||m);return o||m}
 async function sync(){const d=await claude.use('db');if(!d)return;
-  const [a,b]=await Promise.all([d.collection('progress').get(),d.collection('mistakes').get()]);const seen={},ms={};
-  a.docs.forEach(x=>{const v=x.data();seen[v.id]=v});b.docs.forEach(x=>{const v=x.data();if(Array.isArray(v.go))ms[v.id]={...v}});db=d;
+  const [a,b]=await Promise.all([d.collection('progress').get(),d.collection('mistakes').get()]);if(oculto)return;const seen={},ms={};
+  a.docs.forEach(x=>{const v=x.data();seen[v.id]=v});const z=seen._reset?.at||0;delete seen._reset;if(z>store.get('ec-reset',0)){P={};A={};M=[];Y={};MI.poe({});store.set('ec-days',Y);store.set('ec-reset',z)}b.docs.forEach(x=>{const v=x.data();if(Array.isArray(v.go))ms[v.id]={...v}});db=d;
   for(const id of new Set([...Object.keys(P),...Object.keys(seen)])){const o=seen[id]||{},l=A[id]||{},v=(P[id]||0)|(o.m||0),at=Math.max(o.at||0,l.at||0)||Date.now(),r=Math.max(o.r||0,l.r||0);
     P[id]=v;A[id]={at,r};if(v!==o.m||at!==o.at||r!==(o.r||0))put(id)}
   const when=m=>Math.max(m.last||0,m.again||0,m.done||0);M.forEach(m=>{const o=ms[m.id];if(!o||when(m)>when(o)){ms[m.id]=m;save('mistakes/'+m.id,m)}});M=Object.values(ms).sort((x,y)=>x.id-y.id);
@@ -175,8 +175,8 @@ async function sync(){const d=await claude.use('db');if(!d)return;
 document.querySelectorAll('[data-i]').forEach(b=>{b.innerHTML=svg(b.dataset.i,+b.dataset.s||22)});
 
 /* ---------- começo ---------- */
-let inicio=-1; // enquanto run não muda, ele ainda não tocou em nada
-fetch('dados.json').then(r=>r.json()).then(d=>{D=d;S=d.sits;const id=/^#(e\d[\d-]+)/.exec(location.hash)?.[1]||store.get('ec-last','e1-1-1');let i=S.findIndex(s=>s.id===id);if(i<0)i=0;hue=S[i].h;open(i,{mode:falta(S[i].id)});inicio=run;body.classList.replace('wait','boot');setTimeout(()=>body.classList.remove('boot'),1900);
+let inicio=-1,abriu;const pronto1=new Promise(r=>abriu=r); // enquanto run não muda, ele ainda não tocou em nada
+fetch('dados.json').then(r=>r.json()).then(d=>{D=d;S=d.sits;const id=/^#(e\d[\d-]+)/.exec(location.hash)?.[1]||store.get('ec-last','e1-1-1');let i=S.findIndex(s=>s.id===id);if(i<0)i=0;hue=S[i].h;open(i,{mode:falta(S[i].id)});inicio=run;abriu();body.classList.replace('wait','boot');setTimeout(()=>body.classList.remove('boot'),1900);
   document.fonts?.ready.then(()=>{fit();paint()});
   if(window.claude?.use){sync().catch(()=>{});claude.use('sample').then(s=>sample=s).catch(()=>{});
     claude.use('dictation').then(x=>{if(x)MIC.claude(x)}).catch(()=>{})}

@@ -2,7 +2,7 @@
    1) em cada lugar ele escreve de memória a fala que precisa dizer, depois diz em voz alta e ouve a original;
    2) com todas as falas ganhas, faz a história inteira falando. fala difícil volta no dia seguinte */
 const MI=(()=>{
-let N=store.get('ec-missions',{}); // {id: {id, got: [situations ganhas], n: vezes completa, at, r: revisões, hard: {situation: quando}}}
+let N=oculto?{}:store.get('ec-missions',{}); // {id: {id, got: [situations ganhas], n: vezes completa, at, r: revisões, hard: {situation: quando}}}
 let m=null,ri=0,k=0,st='idle',vez=null,seg=null,parado=false,run=0,fila=[],dica=false,erros=0,mh=0,antes=0,lvl=0,ph=0,laco=0;
 const a=window.mau=new Audio(),box=$('mission'),E=i=>$('mi-'+i),espera=ms=>new Promise(r=>setTimeout(r,ms)),SOLTAS=new Set(['well','oh','yeah','yep','hmm','hey','so','say','look','ok']);
 const slug=x=>x.t.replace(/\*/g,'').toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,''),cor=t=>esc(t).replace(/\*(.+?)\*/g,'<em>$1</em>'),liso=t=>esc(t.replace(/\*/g,''));
@@ -127,8 +127,8 @@ function quadro(now){laco=requestAnimationFrame(quadro);const dt=Math.min(60,now
   if(vez?.minha){g.globalAlpha=1;g.strokeStyle='#F1F2F6';g.lineWidth=6;g.beginPath();g.arc(200,200,160,-1.5708,-1.5708+6.2832*Math.max(.001,1-(performance.now()-vez.t)/vez.d));if(!parado)g.stroke()}g.globalAlpha=1}
 
 /* ---------- banco: junta o que ele fez em outro aparelho ---------- */
-async function junta(){const q=await db.collection('missions').get();q.docs.forEach(d=>{const o=d.data();if(!o?.id)return;const l=N[o.id];
+async function junta(){const q=await db.collection('missions').get();if(oculto)return;q.docs.forEach(d=>{const o=d.data();if(!o?.id)return;const l=N[o.id];
     if(!l){N[o.id]=o;return}const novo=(o.at||0)>(l.at||0)?o:l;N[o.id]={id:o.id,got:[...new Set([...(l.got||[]),...(o.got||[])])],n:Math.max(l.n||0,o.n||0),r:Math.max(l.r||0,o.r||0),at:Math.max(l.at||0,o.at||0),hard:{...novo.hard}}});
   store.set('ec-missions',N);for(const r of Object.values(N))save('missions/'+r.id,r)}
-return {lista,convite,junta,vencidas:()=>(D.missions||[]).filter(x=>vence(reg(x))).length,teste:()=>({st,k,n:m&&reg(m),fila,parado,faltam})};
+return {lista,convite,junta,poe:v=>{N=v},tudo:()=>N,vencidas:()=>(D.missions||[]).filter(x=>vence(reg(x))).length,teste:()=>({st,k,n:m&&reg(m),fila,parado,faltam})};
 })();
