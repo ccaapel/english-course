@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0D0D0D"><title>aurora.ai</title>
+<style>html{background:#0D0D0D}</style>
+<script>
+/* endereço antigo. No navegador, vai para o novo. No ícone da tela inicial do iPhone, carrega o novo aqui dentro: sair do endereço do ícone abriria a barra do Safari */
+(async()=>{const novo='/aurora.ai/',app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(!app)return location.replace(novo+location.hash);
+try{const r=await fetch(novo+'index.html',{cache:'no-cache'});if(!r.ok)throw 0;const h=(await r.text()).replace('<head>','<head><base href="'+novo+'">');document.open();document.write(h);document.close()}catch(e){location.replace(novo+location.hash)}})();
+</script></head><body><noscript><a href="/aurora.ai/">aurora.ai</a></noscript></body></html>
